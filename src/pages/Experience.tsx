@@ -1,10 +1,12 @@
 import { jobs, programs } from '../data/experience'
+import AsciiGhost from '../components/AsciiGhost'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 export default function Experience() {
   return (
     <>
+      <AsciiGhost />
       <h1 className="page-title">experience</h1>
       <p className="page-sub">where I’ve worked, built and led</p>
 

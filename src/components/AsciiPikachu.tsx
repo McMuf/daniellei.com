@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import ResumeModal from './ResumeModal'
 
 // Ambient ASCII Pikachu for the home page.
 //
@@ -61,7 +62,6 @@ const SEGS: Seg[] = (() => {
 })()
 const EXPLODE_I = SEGS.findIndex(s => s.name === 'explode')
 const EXPLODE_START = SEGS.slice(0, EXPLODE_I).reduce((a, s) => a + s.dur, 0)
-const RESUME = '/resume.pdf'
 
 function segAt(t: number) {
   let acc = 0
@@ -126,12 +126,7 @@ export default function AsciiPikachu() {
   const openRef = useRef(false)
   openRef.current = resumeOpen
 
-  useEffect(() => {
-    if (!resumeOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setResumeOpen(false) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [resumeOpen])
+  const closeResume = useCallback(() => setResumeOpen(false), [])
 
   useEffect(() => {
     const canvas = ref.current
@@ -717,20 +712,7 @@ export default function AsciiPikachu() {
   return (
     <>
       {createPortal(<canvas ref={ref} className="runner-canvas" aria-hidden="true" />, document.body)}
-      {resumeOpen && createPortal(
-        <div className="resume-modal" role="dialog" aria-modal="true" aria-label="Resume" onClick={() => setResumeOpen(false)}>
-          <div className="resume-sheet" onClick={e => e.stopPropagation()}>
-            <div className="resume-bar">
-              <span>you caught him. here’s my resume</span>
-              <a href={RESUME} target="_blank" rel="noopener noreferrer">open ↗</a>
-              <a href={RESUME} download="Daniel-Lei-Resume.pdf">download</a>
-              <button type="button" onClick={() => setResumeOpen(false)} aria-label="Close resume">×</button>
-            </div>
-            <iframe src={`${RESUME}#navpanes=0&view=FitH`} title="Daniel Lei resume" />
-          </div>
-        </div>,
-        document.body,
-      )}
+      <ResumeModal open={resumeOpen} onClose={closeResume} />
     </>
   )
 }
