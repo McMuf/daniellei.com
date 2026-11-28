@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import ResumeModal from './ResumeModal'
 
 // Ambient ASCII ghost for the experience page.
 //
@@ -10,15 +9,12 @@ import ResumeModal from './ResumeModal'
 // (placed, rotated, squashed) onto a tiny offscreen canvas with one pixel per
 // text cell, read back, and printed as glyphs picked by luminance.
 //
-// Sequence (runs once, fast and twitchy): a swirling gas portal opens on a
-// heading and he twists out of it, jitters there for a moment, gets sucked
-// back into a portal and drifts as a smoke trail to the next bit of text, in
-// a random orientation each time. On the last perch he flickers, bursts into
-// smoke and glyphs, the debris re-forms in the bottom-right corner, and from
-// then on he floats there, darting around erratically.
-//
-// Easter egg: click him while he's visible and he bursts, then the resume
-// opens in an overlay; he re-forms in the corner and keeps floating.
+// Sequence (runs once, fast and twitchy): a swirling purple portal opens on a
+// heading and he twists out of it, jitters there for a moment, then the portal
+// swallows him in a puff of purple smoke and he drifts as a smoke trail to the
+// next bit of text, in a random orientation each time. On the last perch he
+// flickers, bursts into smoke and glyphs, the debris re-forms in the
+// bottom-right corner, and from then on he floats there, darting erratically.
 
 type V = { x: number; y: number }
 type RGB = [number, number, number]
@@ -41,6 +37,7 @@ const VIO_LO: RGB = [96, 62, 176]
 const MINT: RGB = [53, 230, 174]
 const MINT_HI: RGB = [170, 255, 224]
 const SMOKE: RGB[] = [VIO_LO, VIO_LO, VIO, VIO, VIO_HI, MINT]
+const PURPLE: RGB[] = [VIO_LO, VIO_LO, VIO, VIO, VIO_HI]
 
 const SPRITE_W = 300
 const SPRITE_H = 340
@@ -53,8 +50,8 @@ const HOPS = 6
 const SEGS: Seg[] = (() => {
   const s: Seg[] = [{ name: 'wait', dur: 0.4, hop: -1 }]
   for (let i = 0; i < HOPS; i++) {
-    s.push({ name: 'in', dur: 0.32, hop: i }, { name: 'hold', dur: 0.8, hop: i })
-    if (i < HOPS - 1) s.push({ name: 'out', dur: 0.24, hop: i }, { name: 'drift', dur: 0.16, hop: i })
+    s.push({ name: 'in', dur: 0.36, hop: i }, { name: 'hold', dur: 0.8, hop: i })
+    if (i < HOPS - 1) s.push({ name: 'out', dur: 0.36, hop: i }, { name: 'drift', dur: 0.16, hop: i })
   }
   s.push(
     { name: 'flicker', dur: 0.45, hop: HOPS - 1 },
@@ -64,8 +61,6 @@ const SEGS: Seg[] = (() => {
   )
   return s
 })()
-const EXPLODE_I = SEGS.findIndex(s => s.name === 'explode')
-const EXPLODE_START = SEGS.slice(0, EXPLODE_I).reduce((a, s) => a + s.dur, 0)
 
 function segAt(t: number) {
   let acc = 0
@@ -185,10 +180,6 @@ function paintSprite(): HTMLCanvasElement {
 
 export default function AsciiGhost() {
   const ref = useRef<HTMLCanvasElement>(null)
-  const [resumeOpen, setResumeOpen] = useState(false)
-  const openRef = useRef(false)
-  openRef.current = resumeOpen
-  const closeResume = useCallback(() => setResumeOpen(false), [])
 
   useEffect(() => {
     const canvas = ref.current
@@ -426,7 +417,7 @@ export default function AsciiGhost() {
             w: dir * (5 + rng() * 4),
             vr: mode === 'open' ? r * (0.9 + rng() * 0.6) : -r * (1.3 + rng() * 0.6),
           },
-          life: max, max, c: smokeColor(), big: rng() < 0.35,
+          life: max, max, c: PURPLE[Math.floor(rng() * PURPLE.length)], big: rng() < 0.35,
         })
       }
     }
@@ -447,12 +438,12 @@ export default function AsciiGhost() {
         })
       }
     }
-    function burst(c: V, r: number, n: number) {
+    function burst(c: V, r: number, n: number, colors = SMOKE) {
       for (let i = 0; i < n; i++) {
         const ang = rng() * Math.PI * 2
         const sp = r * (1 + rng() * 2.2)
         const max = 0.6 + rng() * 0.7
-        puffs.push({ x: c.x, y: c.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, swirl: null, life: max, max, c: smokeColor(), big: rng() < 0.4 })
+        puffs.push({ x: c.x, y: c.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, swirl: null, life: max, max, c: colors[Math.floor(rng() * colors.length)], big: rng() < 0.4 })
       }
     }
     function wisp() {
@@ -461,6 +452,43 @@ export default function AsciiGhost() {
       const max = 0.6 + rng() * 0.6
       puffs.push({ x: p.x, y: p.y, vx: (rng() - 0.5) * 16, vy: -14 - rng() * 22, swirl: null, life: max, max, c: rng() < 0.85 ? VIO_LO : MINT, big: false })
     }
+    // portal ring: a swirling ellipse of smoke glyphs, flattened along his "up"
+    // axis, that irises open, holds while he twists through, then irises shut
+    type Ring = { c: V; r: number; up: V; born: number; life: number; dir: number; seed: number }
+    let rings: Ring[] = []
+    function ring(p: Perch, r: number, now: number, life: number) {
+      rings.push({ c: centerOf(p), r, up: anchorOf(p).up, born: now, life, dir: rng() < 0.5 ? 1 : -1, seed: Math.floor(rng() * 1000) })
+    }
+    function drawRings(now: number) {
+      rings = rings.filter(g => now - g.born < g.life)
+      if (!rings.length) return
+      ctx!.font = `bold ${bfs}px ${MONO}`
+      for (const g of rings) {
+        const t = (now - g.born) / g.life
+        const open = t < 0.25 ? easeOut(t / 0.25) : t > 0.7 ? 1 - easeIn((t - 0.7) / 0.3) : 1
+        const R = g.r * open
+        if (R < 2) continue
+        const ax = { x: -g.up.y, y: g.up.x } // major axis, across his body
+        const steps = Math.max(12, Math.ceil((2 * Math.PI * R) / (bcw * 0.9)))
+        for (let layer = 0; layer < 3; layer++) {
+          const rr = R * (1 - layer * 0.18)
+          const spin = now * g.dir * (4 + layer * 2.5)
+          for (let i = 0; i < steps; i++) {
+            if (hash(i, layer, g.seed + Math.floor(now * 20)) < 0.2 + layer * 0.15) continue
+            const a = (i / steps) * Math.PI * 2 + spin
+            const ca = Math.cos(a), sa = Math.sin(a) * 0.42
+            const x = g.c.x + ax.x * ca * rr + g.up.x * sa * rr
+            const y = g.c.y + ax.y * ca * rr + g.up.y * sa * rr
+            const c = layer === 0 ? VIO_HI : layer === 1 ? VIO : VIO_LO
+            const ch = layer === 0 ? (hash(i, g.seed) > 0.5 ? '@' : 'O') : layer === 1 ? (hash(i, g.seed, 1) > 0.5 ? 'o' : '%') : '~'
+            ctx!.fillStyle = style(c[0], c[1], c[2], (0.95 - layer * 0.25) * (0.5 + 0.5 * open))
+            ctx!.fillText(ch, Math.round(x / bcw) * bcw, Math.round(y / bch) * bch)
+          }
+        }
+      }
+      ctx!.font = `${fs}px ${MONO}`
+    }
+
     function stepPuffs(dt: number) {
       for (const p of puffs) {
         const s = p.swirl
@@ -551,10 +579,6 @@ export default function AsciiGhost() {
 
     // ---- main step ----
     let lastSeg = -1
-    let tOff = 0 // timeline offset, so a click can jump straight to the explosion
-    let curNow = 0
-    let clickable = false
-    let resumeAt = -1
     let lastCells: Cell[] = []
     let explodeAt = -1
     let idleStart = -1
@@ -583,12 +607,17 @@ export default function AsciiGhost() {
     function enter(seg: Seg, now: number) {
       if (seg.name === 'in') {
         if (!perches[seg.hop]) perches[seg.hop] = choosePerch()
+        ring(perches[seg.hop], Hp * 0.62, now, seg.dur + 0.12)
         portal(centerOf(perches[seg.hop]), Hp * 0.55, 'open')
       } else if (seg.name === 'out') {
+        ring(perches[seg.hop], Hp * 0.62, now, seg.dur + 0.1)
         portal(centerOf(perches[seg.hop]), Hp * 0.55, 'close')
       } else if (seg.name === 'drift') {
+        // he's gone: a puff of purple smoke where the portal shut
+        const from = centerOf(perches[seg.hop])
+        burst(from, Hp * 0.3, 45, PURPLE)
         perches[seg.hop + 1] = choosePerch()
-        trail(centerOf(perches[seg.hop]), centerOf(perches[seg.hop + 1]))
+        trail(from, centerOf(perches[seg.hop + 1]))
       } else if (seg.name === 'explode') {
         explodeAt = now
         spawnExplosion(lastCells)
@@ -607,10 +636,7 @@ export default function AsciiGhost() {
     }
 
     function step(now: number, dt: number, draw: boolean) {
-      curNow = now
-      const { i, seg, k } = segAt(now - tOff)
-      clickable = seg.name === 'hold' || seg.name === 'idle' || seg.name === 'flicker' || (seg.name === 'in' && k > 0.4) || (seg.name === 'out' && k < 0.5)
-      if (resumeAt >= 0 && now > resumeAt) { resumeAt = -1; setResumeOpen(true) }
+      const { i, seg, k } = segAt(now)
       if (i !== lastSeg) {
         for (let j = lastSeg + 1; j <= i; j++) enter(SEGS[j], now)
         lastSeg = i
@@ -694,40 +720,13 @@ export default function AsciiGhost() {
       ctx!.clearRect(0, 0, W, H)
       ctx!.font = `${fs}px ${MONO}`
       ctx!.textBaseline = 'top'
+      drawRings(now)
       drawPuffs()
       drawParticles(now, explodeAt)
       if (seg.name === 'reform') drawReform(now)
       if (seg.name === 'idle') drawShadow(idleLift)
       if (cells.length) drawCells(cells, idleStart >= 0 && now - idleStart < 0.12 ? MINT_HI : undefined)
     }
-
-    // ---- easter egg: click him ----
-    function overHim(x: number, y: number) {
-      if (!clickable || !lastCells.length) return false
-      const cx = Math.floor(x / cw), cy = Math.floor(y / chH)
-      for (const c of lastCells) if (Math.abs(c.cx - cx) <= 2 && Math.abs(c.cy - cy) <= 1) return true
-      return false
-    }
-    const interactive = (t: EventTarget | null) => t instanceof Element && !!t.closest('a, button, input, textarea, [role="dialog"]')
-    let hovering = false
-    const onMove = (e: MouseEvent) => {
-      const over = !openRef.current && !interactive(e.target) && overHim(e.clientX, e.clientY)
-      if (over !== hovering) { hovering = over; document.body.style.cursor = over ? 'pointer' : '' }
-    }
-    const onClick = (e: MouseEvent) => {
-      if (openRef.current || interactive(e.target) || !overHim(e.clientX, e.clientY)) return
-      hovering = false
-      document.body.style.cursor = ''
-      if (reduced || debugT !== null) { setResumeOpen(true); return }
-      // jump the timeline to the explosion; it re-forms in the corner afterwards
-      tOff = curNow - EXPLODE_START
-      lastSeg = EXPLODE_I - 1
-      clickable = false
-      twKind = ''
-      resumeAt = curNow + 0.65
-    }
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('click', onClick)
 
     // ---- run ----
     const onResize = () => resize()
@@ -760,9 +759,6 @@ export default function AsciiGhost() {
 
     return () => {
       cancelAnimationFrame(raf)
-      document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('click', onClick)
-      document.body.style.cursor = ''
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVis)
     }
@@ -770,10 +766,5 @@ export default function AsciiGhost() {
 
   // Portaled to <body> so page transforms can't break position: fixed, and so
   // it sits under the page content.
-  return (
-    <>
-      {createPortal(<canvas ref={ref} className="runner-canvas" aria-hidden="true" />, document.body)}
-      <ResumeModal open={resumeOpen} onClose={closeResume} />
-    </>
-  )
+  return createPortal(<canvas ref={ref} className="runner-canvas" aria-hidden="true" />, document.body)
 }
