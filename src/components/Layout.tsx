@@ -1,10 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import CommandPalette from './CommandPalette'
-import WebringBadge from './WebringBadge'
-
-const SITE_URL = 'https://daniellei-com.vercel.app/'
-const WEBRING_BASE = `https://cs.uwatering.com/#${SITE_URL}`
 
 const TABS = [
   { to: '/', label: 'about', end: true },
@@ -64,14 +60,6 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
-
-      <footer className="site-footer">
-        <a href={`${WEBRING_BASE}?nav=prev`} aria-label="Previous site in the UW CS webring" title="Previous">←</a>
-        <a href={WEBRING_BASE} target="_blank" rel="noopener noreferrer" aria-label="UW CS webring" title="UW CS webring">
-          <WebringBadge />
-        </a>
-        <a href={`${WEBRING_BASE}?nav=next`} aria-label="Next site in the UW CS webring" title="Next">→</a>
-      </footer>
     </>
   )
 }

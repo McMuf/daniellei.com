@@ -112,7 +112,7 @@ export default function Projects() {
         </div>
 
         <div className="carousel-nav">
-          <button type="button" className="carousel-arrow" onClick={() => go(-1)} aria-label="Previous project">←</button>
+          <button type="button" className="carousel-arrow prev" onClick={() => go(-1)} aria-label="Previous project">←</button>
           <div className="carousel-dots" role="tablist" aria-label="Choose project">
             {projects.map((p, i) => (
               <button
@@ -126,7 +126,7 @@ export default function Projects() {
               />
             ))}
           </div>
-          <button type="button" className="carousel-arrow" onClick={() => go(1)} aria-label="Next project">→</button>
+          <button type="button" className="carousel-arrow next" onClick={() => go(1)} aria-label="Next project">→</button>
         </div>
         <p className="carousel-count" aria-live="polite">{active + 1} / {n} · {projects[active].title}</p>
       </section>
