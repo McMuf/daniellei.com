@@ -648,7 +648,7 @@ body { overflow-x: clip; }
 @media (max-width: 640px) { .hb-row { grid-template-columns: 1fr; } }
 
 /* step bars */
-.steps { display: flex; align-items: flex-end; gap: clamp(20px, 6vw, 56px); height: 220px; }
+.steps { display: flex; justify-content: center; align-items: flex-end; gap: clamp(20px, 6vw, 56px); height: 220px; }
 .step { display: flex; flex-direction: column; align-items: center; height: 100%; width: 92px; }
 .step-val { font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
 .step-col { flex: 1; width: 100%; display: flex; align-items: flex-end; }
