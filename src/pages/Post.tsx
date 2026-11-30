@@ -12,6 +12,7 @@ import { getPost } from '../lib/posts'
 import CallsTracker from '../components/CallsTracker'
 import BorrowedDollars from '../components/BorrowedDollars'
 import Clip from '../components/Clip'
+import * as Figures from '../components/PostFigures'
 
 function MathBlock({ tex }: { tex: string }) {
   const html = useMemo(() => katex.renderToString(tex, { throwOnError: false, displayMode: true }), [tex])
@@ -37,6 +38,7 @@ const mdxComponents: MDXComponents = {
   CallsTracker,
   BorrowedDollars,
   Clip,
+  ...Figures,
   pre(props) {
     const child = props.children as { props?: { className?: string; children?: string } } | undefined
     if (child?.props?.className?.includes('language-math')) return <MathBlock tex={String(child.props.children ?? '')} />
@@ -72,6 +74,14 @@ export default function Post() {
     setMdxHeadings(found.map(h => ({ id: h.id, text: h.textContent ?? '' })))
   }, [post])
   const headings = post?.Component ? mdxHeadings : mdHeadings
+  // ~230 words a minute, counted from the rendered text so .mdx posts work too.
+  const [minutes, setMinutes] = useState<number | null>(null)
+  useEffect(() => {
+    const el = articleRef.current?.querySelector('.post-content')
+    if (!el) return
+    const words = (el.textContent ?? '').split(/\s+/).filter(Boolean).length
+    setMinutes(Math.max(1, Math.round(words / 230)))
+  }, [post])
   const [active, setActive] = useState(headings[0]?.id)
 
   useEffect(() => {
@@ -112,7 +122,7 @@ export default function Post() {
         {headings.length === 0 && <Link to="/blog" className="post-back">← back</Link>}
         <h1>{post.title}</h1>
         <p className="post-meta">
-          {post.date}{post.sector ? ` · [${post.sector}]` : ''}
+          {post.date}{post.sector ? ` · [${post.sector}]` : ''}{minutes ? ` · ${minutes} min read` : ''}
         </p>
         {post.summary && <p className="post-sub">{post.summary}</p>}
         <div className="post-content">

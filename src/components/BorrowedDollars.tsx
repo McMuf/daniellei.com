@@ -18,7 +18,7 @@ const ORDER = Array.from({ length: 100 }, (_, i) => {
 })
 const RANK = new Map(ORDER.map((cell, i) => [cell, i]))
 
-export default function BorrowedDollars() {
+export default function BorrowedDollars({ n = 1 }: { n?: number }) {
   const [key, setKey] = useState<Key>('fy24')
   const [played, setPlayed] = useState(false)
   const ref = useRef<HTMLElement>(null)
@@ -85,7 +85,7 @@ export default function BorrowedDollars() {
       </div>
 
       <figcaption>
-        <span className="fig-n">Fig. 1.</span> Of every $100 that Alphabet, Amazon, Meta, Microsoft and Oracle spend on
+        <span className="fig-n">Fig. {n}.</span> Of every $100 that Alphabet, Amazon, Meta, Microsoft and Oracle spend on
         capex, the part funded by new debt: fiscal 2024 against the twelve months to mid-2026. Source:{' '}
         <a href="https://insight.factset.com/hyperscalers-tap-external-financing-as-ai-capex-outruns-cash-flow">FactSet</a>.
       </figcaption>

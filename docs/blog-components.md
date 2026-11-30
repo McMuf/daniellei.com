@@ -263,3 +263,23 @@ what would prove you wrong, and it gets frozen until the market grades it."
 Edit its entry in `src/data/calls.ts`: set `status` to `'hit'` or `'miss'`, set `resolvedOn`, and
 add `evidence: { label, url }`. Don't touch the text, deadline or threshold. The Nasdaq call
 resolves itself.
+
+## More figures (`src/components/PostFigures.tsx`)
+
+Available in any `.mdx` post without importing. Every figure takes `n` for its "Fig. n." number.
+
+| Component | What it shows | Data |
+|---|---|---|
+| `<HeadlineTape />` | Nasdaq line with the fall's headlines pinned to their dates; hover a row to light its dot | `src/data/market-2026-11.json` |
+| `<FromHigh />` | Bars: how far each name sits below its 52-week high close | same snapshot |
+| `<GfsTrade />` | GFS closes with the buy, the ≈$46 sale level and the Nov 5 close | same snapshot |
+| `<RightThenWiped />` | Hypothetical $100 through +439% then −67% | Hedgeweek, Dave Manuel (≈ arithmetic) |
+| `<KeyLadder />` | RSA key sizes, bar length = bits, with status | PostQuantum |
+| `<ToScale />` | Area-true squares: Cohere pledge vs Anthropic IPO | PM of Canada, TechRepublic |
+| `<TradersVsMarket />` | Barber & Odean 11.4% vs 17.9% | Barber & Odean |
+| `<PullQuote>…</PullQuote>` | Repeats one sentence from the post, larger. Never new words. | — |
+| `<PreTrade />` | Clickable version of the pre-trade questions | — |
+| `<EmailContrast />` | The two cold-email lines side by side | — |
+
+`market-2026-11.json` is a frozen snapshot of Yahoo Finance daily closes as of Nov 27, 2026, so the
+figures don't move after publication. Unlike the calls tracker, they never refetch.
