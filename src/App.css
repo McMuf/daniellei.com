@@ -513,3 +513,82 @@ body { overflow-x: clip; }
 }
 .resume-bar button:hover { color: var(--text); }
 .resume-sheet iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+
+/* ---------- post figures ----------
+   Same language as the rest of the site: Geist 300, muted 0.88rem meta, accent green, no boxes,
+   no dashed or hatched lines. See docs/blog-components.md. */
+
+.fig { margin: 32px 0 36px; }
+.fig figcaption { margin-top: 12px; font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
+.post-content .fig figcaption a { color: var(--muted); border-bottom-color: var(--line); }
+.post-content .fig figcaption a:hover { color: var(--accent); border-color: var(--accent); }
+.fig-n { color: var(--text); font-weight: 500; }
+.clip-fig .clip { aspect-ratio: 16 / 9; }
+
+/* text toggle, same feel as the top nav: muted, active turns white with an accent underline */
+.toggle { display: flex; gap: 18px; margin-bottom: 20px; font-size: 0.88rem; }
+.toggle button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 0 0 3px;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.toggle button:hover { color: var(--text); }
+.toggle button.on { color: var(--text); border-color: var(--accent); }
+.toggle button:focus-visible { outline: 1px solid var(--muted); outline-offset: 3px; border-radius: 2px; }
+
+/* fig: borrowed dollars */
+.bd-body { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
+.bd-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1.2em);
+  gap: 2px 2px;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  user-select: none;
+}
+.bd-grid span { color: #26332e; transition: color 260ms ease; text-align: center; }
+.bd-grid span.on { color: var(--accent); }
+.bd-num { font-size: 3rem; font-weight: 500; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bd-dollar { color: var(--accent); }
+.post-content .bd-line { margin: 10px 0 4px; }
+.post-content .bd-note { color: var(--muted); font-size: 0.88rem; line-height: 1.5; min-height: 2.7em; margin: 0; }
+
+@media (max-width: 640px) {
+  .bd-body { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* ---------- calls on the record ---------- */
+
+.calls { margin: 24px 0 32px; }
+.post-content .calls-tally { color: var(--muted); font-size: 0.88rem; margin: 0; }
+.post-content .calls-list { list-style: none; padding: 0; margin: 0; }
+.post-content .call { padding: 22px 0; margin: 0; }
+.post-content .call::before { content: none; }
+.call header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.post-content .call-text { margin: 0; line-height: 1.7; }
+.call-status { font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
+.call-status.hit { color: var(--accent); }
+.call-status.miss { color: #ff6b6b; }
+.call-meta { color: var(--muted); font-size: 0.88rem; display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 6px; }
+.post-content .call-rule { color: var(--muted); font-size: 0.88rem; margin: 2px 0 0; line-height: 1.5; }
+
+/* live nasdaq reading */
+.nq { margin: 16px 0 6px; }
+.nq-empty { color: var(--muted); font-size: 0.88rem; }
+.nq-stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-bottom: 14px; }
+.nq-stats dt { color: var(--muted); font-size: 0.82rem; }
+.nq-stats dd { font-size: 1rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.nq-stats dd.nq-big { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+.nq-spark { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+.nq-path { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.nq-line { stroke: var(--accent); stroke-width: 1; opacity: 0.45; }
+.nq-label { font-family: var(--font); font-weight: 300; font-size: 12px; fill: var(--muted); }
+.nq-label-accent { fill: var(--accent); }
+.nq-dot { fill: var(--accent); }
+.nq-cross circle { fill: var(--text); }
+.post-content .nq-source { margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; }

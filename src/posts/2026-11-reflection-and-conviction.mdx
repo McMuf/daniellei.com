@@ -1,0 +1,73 @@
+---
+title: "Reflection & Conviction"
+date: "2026-11-30"
+sector: "Personal"
+summary: "I sold my stock pick right before it dropped 21%, and I can't take credit for it. On learning to reflect honestly, building a scoreboard for market takes, and acting with conviction before you have credentials."
+tags: [personal, investing, building, careers]
+---
+
+Daniel Lei · November 30, 2026
+
+I told you in August that GlobalFoundries was a bargain. I was happy buying it at $45.95. Then, in October, I sold it at about $46, breaking even. Then not too long after that, on November 5, it closed at $36.36.
+
+From a hindsight perspective, that's a perfect choice. It saved me from a 21% fall. I would love to say I did well by choosing the former over the latter.
+
+But I can't. Because I didn't know why I made the decision. Maybe I saw something. Or I was bored. Or I just got lucky. If I can't discern whether my actions came from skill or luck, then I don't deserve any credit.
+
+This half of the double issue covers that struggle. I've been trying to develop two skills that at first seem mutually exclusive. One is reflection – being brutal about what I believed and why. And the other is conviction – going ahead anyway, before I have all the answers or credentials.
+
+("Ragebaiting the Market" is the first half.)
+
+## Reflection
+
+In my CFM 101 course at Waterloo, we had to create a [Python robo-advisor](https://github.com/McMuf/cfmtrading08) that would build portfolios for two fictional clients, which we did by applying the skills we learned in the course. This was part of the class work, yet it made me reconsider the way I manage my own portfolio.
+
+Once you have to create a portfolio for other people, "I had a good feeling" will not do the job. You need to document everything about client's desires, unacceptable investments, and your reasons for every investment. Every decision should be justified and ready for discussion by another person.
+
+After that, I examined how I manage my own portfolio, and it was completely opposite. Everything I was doing was purely emotional. A news story would appear, I would react to it and rarely documented the reasons for making any decisions. I managed to follow the process for other people more strictly than for myself. GFS sale is a classic case; most likely a right decision, and yet I learned absolutely nothing out of it.
+
+This is apparently extremely normal, which is not a compliment. In a seminal study, Brad Barber and Terrance Odean analyzed 66,465 accounts of a discount brokerage house in the early 1990s. Accounts that traded the most made 11.4% per annum while the market earned 17.9%. Odean's further studies have shown that retail investors are prone to selling their winners too soon and holding on to their losers. This is not because retail investors are stupid, but rather because no one questions their logic.
+
+Now, every time I make a trade I try to ask myself several questions. What is my thesis, in two sentences? What catalyst will be responsible for triggering it, and at what point? What specific level or event will invalidate my theory? How can I exit? And perhaps the silliest question, which actually proves to be the most useful: what is my emotional state at this moment? If I am bored, fear of missing out, or just trying to recoup losses, I simply shut down the app.
+
+There are investment committees and risk managers within institutions whose entire role is to prevent intelligent people from making foolish decisions. In individual trading, a trading journal is about the best that you will ever get. The advantage of the individual investor over institutions is not superior information; it is superior behavior, which cannot be fixed without being documented.
+
+### Reflection for everyone else
+
+It didn't take me long before I noticed that very few people actually do this for their own trades.
+
+There is somebody everyday who posts "this headline means this stock will rise" on social media. The post gets thousands of likes, but nobody goes back a month later to see whether he was right. There is no scoreboard on market twitter or r/wallstreetbets (actual hell on earth btw).
+
+So I built one. It's called Spillover, an open-source ledger for news-to-market claims. You register a claim before the market moves: this news should push this stock or sector in this direction. The claim gets locked in, and later it gets graded against what actually happened. The engine is Python and the front end is TypeScript. The alpha is live at [mcmuf.github.io/Spillover](https://mcmuf.github.io/Spillover), and the code is on [GitHub](https://github.com/McMuf/Spillover).
+
+<Clip n={1} src="/videos/spillover-claim.mp4" label="Writing a claim on Spillover">Writing a claim on Spillover: pick the market and the direction, say what would prove you wrong, and it gets frozen until the market grades it.</Clip>
+
+The other side of this is essentially the single argument in favor of why this matters. “Democrats win → sell AI stocks” was the main narrative on November 5. It has a mechanism, a direction, and a date, and thus it can be scored. So can the four narratives at the end of the previous essay. The vision is to have some form of public scoring system for market narratives, from both analysts and influencers and from myself, so that in the long run, the types of narratives that work and which sources were consistently wrong can be seen.
+
+I am working on it over winter break following the final exams (im so cooked someone pls send help). The hard part about this project is not coding but rather the logic involved. Specifically, how news impacts markets, and how it can be determined that a certain stock moved due to the headline or the overall market move. If this type of thing interests you, or even if you enjoy building scoring engines and clean user interfaces, then I would love some help with it. Open an issue or message me.
+
+## Conviction
+
+However, reflection itself can become overthinking. There is going to come a time when you will have to make a decision even when you're not ready to, especially as a freshman with zero internships and no one having any reason to take you seriously.
+
+Thus, in the last several weeks, I've sent more than 40 cold emails to founders of YC- and a16z-backed companies. In each of them, I offer something concrete - a project that I can create specifically for them, remote part-time job, summer internship, or just coffee. The founders are responding, and one of the founders of the YC startup got back to me. The first step is to provide a work sample + trying out their product, and then to send them a one-pager and a link to my GitHub with what I did using their product. In addition to that, an investor from zfellows  actually reached out to me through DM on LinkedIn asking what I'm doing right now.
+
+What I've realized is that the emails that get results aren't the ones asking for permission. "This is something I built that is applicable to your product" gets an answer. "Are there any jobs?" gets filed away. Founders can easily accept a two-week project offer as opposed to a "hire me." It takes some doing: use the product, read their launch post, find a real issue they have. If I can't come up with something specific to say about a company, then I won't be sending them the email yet. One polite follow-up after a week and I'm done with it.
+
+Conviction is the best underappreciated credential out there. Job boards are lotteries where you are just another PDF among many others. A founder's inbox is a discussion where your work speaks for itself. Worst case scenario for a cold email is no answer, and there will definitely be that if you don't even send it.
+
+## sources
+
+- [Investing.com — GFS October 2026 price history](https://www.investing.com/equities/globalfoundries-historical-data)
+- [Yahoo Finance — GFS late-October price history](https://finance.yahoo.com/quote/GFS/history/)
+- [Weiss Ratings — GFS November 5 close](https://weissratings.com/en/instant-news-alerts/globalfoundries-inc-gfs-up-5-5-should-i-go-from-curious-to-committed)
+- [Barber & Odean — "Trading Is Hazardous to Your Wealth"](https://faculty.haas.berkeley.edu/odean/Papers%20current%20versions/Individual_Investor_Performance_Final.pdf)
+- [Barber & Odean — "The Courage of Misguided Convictions"](https://faculty.haas.berkeley.edu/odean/Papers/Courage/Courage.pdf)
+- [CFM 101 robo-advisor — GitHub](https://github.com/McMuf/cfmtrading08)
+- [Spillover — live alpha](https://mcmuf.github.io/Spillover)
+- [Spillover — GitHub](https://github.com/McMuf/Spillover)
+- [Marble Grants](https://marblegrants.vercel.app)
+
+---
+
+*This is personal research and commentary, written for my own learning and shared publicly for anyone who finds it useful. Nothing here is financial advice. Do your own research before making any investment decision.*

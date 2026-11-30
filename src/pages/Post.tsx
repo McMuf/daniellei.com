@@ -7,7 +7,11 @@ import GithubSlugger from 'github-slugger'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import type { Components } from 'react-markdown'
+import type { MDXComponents } from 'mdx/types'
 import { getPost } from '../lib/posts'
+import CallsTracker from '../components/CallsTracker'
+import BorrowedDollars from '../components/BorrowedDollars'
+import Clip from '../components/Clip'
 
 function MathBlock({ tex }: { tex: string }) {
   const html = useMemo(() => katex.renderToString(tex, { throwOnError: false, displayMode: true }), [tex])
@@ -28,9 +32,23 @@ const markdownComponents: Components = {
   },
 }
 
+// Components .mdx posts can use without importing them.
+const mdxComponents: MDXComponents = {
+  CallsTracker,
+  BorrowedDollars,
+  Clip,
+  pre(props) {
+    const child = props.children as { props?: { className?: string; children?: string } } | undefined
+    if (child?.props?.className?.includes('language-math')) return <MathBlock tex={String(child.props.children ?? '')} />
+    return <pre {...props} />
+  },
+}
+
+type Heading = { id: string; text: string }
+
 function extractHeadings(markdown: string) {
   const slugger = new GithubSlugger()
-  const headings: { id: string; text: string }[] = []
+  const headings: Heading[] = []
   for (const line of markdown.split('\n')) {
     const m = line.match(/^##\s+(.*)$/)
     if (m) {
@@ -44,9 +62,17 @@ function extractHeadings(markdown: string) {
 export default function Post() {
   const { slug } = useParams<{ slug: string }>()
   const post = slug ? getPost(slug) : undefined
-  const headings = useMemo(() => (post ? extractHeadings(post.content) : []), [post])
-  const [active, setActive] = useState(headings[0]?.id)
   const articleRef = useRef<HTMLElement>(null)
+  const mdHeadings = useMemo(() => (post && !post.Component ? extractHeadings(post.content) : []), [post])
+  // .mdx posts: read the rendered h2s (rehype-slug gives them the same ids as .md posts).
+  const [mdxHeadings, setMdxHeadings] = useState<Heading[]>([])
+  useEffect(() => {
+    if (!post?.Component || !articleRef.current) return setMdxHeadings([])
+    const found = [...articleRef.current.querySelectorAll<HTMLHeadingElement>('.post-content h2[id]')]
+    setMdxHeadings(found.map(h => ({ id: h.id, text: h.textContent ?? '' })))
+  }, [post])
+  const headings = post?.Component ? mdxHeadings : mdHeadings
+  const [active, setActive] = useState(headings[0]?.id)
 
   useEffect(() => {
     if (!post || headings.length === 0) return
@@ -90,9 +116,13 @@ export default function Post() {
         </p>
         {post.summary && <p className="post-sub">{post.summary}</p>}
         <div className="post-content">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={markdownComponents}>
-            {post.content}
-          </ReactMarkdown>
+          {post.Component ? (
+            <post.Component components={mdxComponents} />
+          ) : (
+            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={markdownComponents}>
+              {post.content}
+            </ReactMarkdown>
+          )}
         </div>
       </article>
     </div>
